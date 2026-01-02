@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>5eTools Config Builder</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Space+Mono:wght@400;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --bg-darker: #020617;
+            --bg-panel: #1e293b;
+            --bg-item: #334155;
+            --bg-item-hover: #475569;
+            --accent-primary: #8b5cf6;
+            --accent-secondary: #06b6d4;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --success: #10b981;
+            --danger: #ef4444;
+            --header-height: 70px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Typography */
+        h1,
+        h2,
+        h3,
+        h4 {
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        h4 {
+            font-size: 1rem;
+            color: var(--accent-secondary);
+            margin-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.5rem;
+        }
+
+        .font-mono {
+            font-family: 'Space Mono', monospace;
+        }
+
+        .text-accent {
+            color: var(--accent-secondary);
+        }
+
+        .text-muted {
+            color: var(--text-muted);
+        }
+
+        /* General UI Components */
+        .btn {
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            padding: 0.6rem 1.2rem;
+            border-radius: 6px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'Outfit', sans-serif;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--text-main);
+            color: var(--text-main);
+        }
+
+        .action-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .btn-add {
+            background: var(--bg-item-hover);
+            color: var(--text-muted);
+        }
+
+        .btn-add:hover {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-remove {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+        }
+
+        .btn-remove:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select,
+        textarea {
+            background: var(--bg-item);
+            border: 1px solid var(--border-color);
+            color: white;
+            padding: 0.5rem;
+            border-radius: 6px;
+            width: 100%;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.9rem;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: 1px solid var(--accent-secondary);
+            border-color: var(--accent-secondary);
+        }
+
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .checkbox-row input {
+            accent-color: var(--accent-primary);
+            width: 1.2rem;
+            height: 1.2rem;
+        }
+
+        /* Tag Input */
+        .tag-input-container {
+            background: var(--bg-item);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 0.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .tag-input-container:focus-within {
+            border-color: var(--accent-secondary);
+            outline: 1px solid var(--accent-secondary);
+        }
+
+        .tag {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 2px 8px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: 'Space Mono', monospace;
+        }
+
+        .tag-remove {
+            cursor: pointer;
+            font-weight: bold;
+            color: var(--text-muted);
+        }
+
+        .tag-remove:hover {
+            color: var(--danger);
+        }
+
+        .tag-input {
+            background: transparent !important;
+            border: none !important;
+            outline: none !important;
+            flex: 1;
+            min-width: 100px;
+            padding: 0 !important;
+            font-family: 'Space Mono', monospace;
+            height: 24px;
+        }
+
+        /* Template Builder */
+        .template-row {
+            display: grid;
+            grid-template-columns: 150px 1fr auto;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+            align-items: center;
+        }
+
+        .template-list-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--bg-item);
+            padding: 0.5rem;
+            border-radius: 6px;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        /* Help System */
+        .help-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--bg-item);
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            margin-left: 0.5rem;
+            cursor: help;
+            border: 1px solid var(--border-color);
+        }
+
+        .help-icon:hover {
+            background: var(--accent-secondary);
+            color: white;
+            border-color: var(--accent-secondary);
+        }
+
+        .tooltip {
+            position: fixed;
+            /* Fixed prevents clipping issues */
+            background: var(--bg-darker);
+            border: 1px solid var(--border-color);
+            padding: 1rem;
+            border-radius: 6px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+            max-width: 300px;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            z-index: 1000;
+            display: none;
+            color: var(--text-main);
+            pointer-events: none;
+        }
+
+        .tooltip.visible {
+            display: block;
+            animation: fadeIn 0.1s;
+        }
+
+
+        /* Header */
+        header {
+            height: var(--header-height);
+            background: var(--bg-darker);
+            border-bottom: 1px solid var(--border-color);
+            padding: 0 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+            z-index: 50;
+        }
+
+        /* Views */
+        .view-container {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .full-screen-view {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--bg-dark);
+            display: flex;
+            flex-direction: column;
+            z-index: 10;
+            transition: transform 0.3s ease;
+            transform: translateY(100%);
+            /* Hidden by default */
+        }
+
+        .full-screen-view.visible {
+            transform: translateY(0);
+        }
+
+        .full-screen-view.base {
+            transform: none;
+            z-index: 1;
+        }
+
+        /* The main 3-pane is base */
+
+        /* Setup Screen */
+        .setup-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--bg-dark);
+            z-index: 200;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .setup-card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            padding: 3rem;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            max-width: 500px;
+            width: 90%;
+        }
+
+        /* 3-Pane Layout */
+        .panes-container {
+            display: flex;
+            height: 100%;
+            width: 100%;
+        }
+
+        .pane {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid var(--border-color);
+            min-width: 0;
+        }
+
+        .pane:last-child {
+            border-right: none;
+        }
+
+        .pane-header {
+            padding: 0.75rem 1rem;
+            background: var(--bg-panel);
+            border-bottom: 1px solid var(--border-color);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 50px;
+            flex-shrink: 0;
+        }
+
+        .pane-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0.5rem;
+        }
+
+        .list-item,
+        .resource-item,
+        .cart-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.75rem 1rem;
+            margin-bottom: 2px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.1s;
+        }
+
+        .list-item:hover,
+        .resource-item:hover {
+            background: var(--bg-item);
+        }
+
+        .list-item.active {
+            background: var(--bg-item);
+            color: var(--accent-secondary);
+            border-left: 3px solid var(--accent-secondary);
+        }
+
+        .cart-item {
+            background: var(--bg-item);
+            border-left: 3px solid var(--success);
+            margin-bottom: 0.5rem;
+        }
+
+        /* Configuration Full Screen View */
+        .config-layout {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .config-sidebar {
+            width: 250px;
+            background: var(--bg-panel);
+            border-right: 1px solid var(--border-color);
+            padding: 1rem;
+            overflow-y: auto;
+        }
+
+        .config-nav-item {
+            padding: 0.75rem 1rem;
+            cursor: pointer;
+            border-radius: 6px;
+            margin-bottom: 0.25rem;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .config-nav-item:hover {
+            background: var(--bg-item);
+            color: var(--text-main);
+        }
+
+        .config-nav-item.active {
+            background: var(--bg-item);
+            color: var(--accent-secondary);
+        }
+
+        .config-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 2rem;
+            max-width: 900px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .config-section {
+            margin-bottom: 3rem;
+            display: none;
+        }
+
+        .config-section.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group label {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.5rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* Fixed help button position in label logic handled by JS event bubbling fix */
+
+        .input-help {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Results View */
+        .results-container {
+            padding: 2rem;
+            max-width: 800px;
+            margin: 0 auto;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .code-block {
+            background: #000;
+            padding: 1rem;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            color: #a5b4fc;
+            margin-bottom: 2rem;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.8rem;
+            white-space: pre-wrap;
+            position: relative;
+        }
+
+        .code-block.scrollable {
+            overflow: auto;
+            flex: 1;
+            min-height: 200px;
+        }
+
+        .code-block.compact {
+            max-height: 100px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+
+        .copy-badge {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.2);
+            font-size: 0.7rem;
+            cursor: pointer;
+            color: white;
+        }
+
+        .copy-badge:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+
+        /* Mobile Adjustments */
+        .mobile-nav {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            body.app-active .mobile-nav {
+                display: flex;
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                background: var(--bg-darker);
+                border-top: 1px solid var(--border-color);
+                z-index: 60;
+                height: 60px;
+                padding-bottom: env(safe-area-inset-bottom);
+            }
+
+            .panes-container {
+                display: block;
+                padding-bottom: 60px;
+            }
+
+            .pane {
+                position: absolute;
+                top: 0;
+                bottom: 60px;
+                left: 0;
+                right: 0;
+                transform: translateX(100%);
+                z-index: 10;
+                background: var(--bg-dark);
+            }
+
+            .pane.active {
+                transform: translateX(0);
+            }
+
+            #paneCategories {
+                transform: translateX(0);
+                z-index: 1;
+            }
+
+            #paneResources {
+                transform: translateX(100%);
+                z-index: 2;
+            }
+
+            #paneCart {
+                transform: translateX(100%);
+                z-index: 3;
+            }
+
+            body.view-resources #paneResources {
+                transform: translateX(0);
+            }
+
+            body.view-cart #paneCart {
+                transform: translateX(0);
+            }
+
+            .nav-item {
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                color: var(--text-muted);
+                font-size: 0.8rem;
+            }
+
+            .nav-item.active {
+                color: var(--accent-secondary);
+            }
+
+            .config-layout {
+                flex-direction: column;
+            }
+
+            .config-sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+                display: flex;
+                overflow-x: auto;
+                padding: 1rem;
+            }
+
+            .config-nav-item {
+                white-space: nowrap;
+                margin-right: 1rem;
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body class="view-categories">
+
+    <!-- Global Tooltip -->
+    <div id="tooltip" class="tooltip"></div>
+
+    <!-- SETUP SCREEN -->
+    <div id="setupScreen" class="setup-screen">
+        <div class="setup-card">
+            <h1>5eTools Config Builder</h1>
+            <p class="text-muted" style="margin: 1rem 0 2rem;">
+                Select your <code>5etools-src-main/data</code> folder to begin.
+            </p>
+            <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                <label class="btn">
+                    Browse Data Folder
+                    <input type="file" id="dirInput" webkitdirectory directory multiple style="display: none;">
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP HEADER -->
+    <header id="appHeader" class="hidden">
+        <div style="display: flex; align-items: center; gap: 1rem;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                class="text-accent">
+                <path d="M12 2L2 7L12 12L22 7L12 2Z"></path>
+                <path d="M2 17L12 22L22 17"></path>
+                <path d="M2 12L12 17L22 12"></path>
+            </svg>
+            <span style="font-weight: 700;">Config Builder</span>
+        </div>
+        <div style="display: flex; gap: 1rem;">
+            <button class="btn btn-outline" id="importConfigBtn">Load Config</button>
+            <button class="btn" id="openConfigBtn">Configuration</button>
+        </div>
+    </header>
+
+    <div id="viewContainer" class="view-container">
+
+        <!-- BASE VIEW: 3-PANE BUILDER -->
+        <div id="mainBuilder" class="full-screen-view base">
+            <div class="panes-container">
+                <!-- Pane 1: Categories -->
+                <div id="paneCategories" class="pane">
+                    <div class="pane-header">Categories</div>
+                    <div class="pane-content" id="categoryList"></div>
+                </div>
+                <!-- Pane 2: Resources -->
+                <div id="paneResources" class="pane">
+                    <div class="pane-header">
+                        <button class="action-btn" id="backToCatsBtn"
+                            style="margin-right:0.5rem; display:none;">←</button>
+                        <div style="flex:1; overflow:hidden;">
+                            <span id="resourceHeaderTitle"
+                                style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:0.9rem;">Select
+                                Category</span>
+                        </div>
+                        <div style="display:flex; gap:0.5rem; align-items:center;">
+                            <button id="toggleAllBtn" class="btn btn-outline"
+                                style="font-size:0.7rem; padding: 0.2rem 0.5rem; height:24px; display:none;">Select
+                                All</button>
+                            <input type="text" id="resourceSearch" placeholder="Filter..."
+                                style="width: 80px; font-size: 0.8rem; padding: 0.2rem 0.5rem; display:none;">
+                        </div>
+                    </div>
+                    <div class="pane-content" id="resourceList">
+                        <div style="padding: 2rem; text-align: center; color: var(--text-muted);">Select a category.
+                        </div>
+                    </div>
+                </div>
+                <!-- Pane 3: Cart -->
+                <div id="paneCart" class="pane">
+                    <div class="pane-header">
+                        <span>Cart (<span id="cartCount">0</span>)</span>
+                        <button id="clearCartBtn"
+                            style="font-size: 0.8rem; color: var(--danger); background:none; border:none; cursor:pointer;">Clear</button>
+                    </div>
+                    <div class="pane-content" id="cartList"></div>
+                </div>
+            </div>
+
+            <!-- Mobile Nav -->
+            <div class="mobile-nav">
+                <div class="nav-item active" onclick="switchMobileView('categories')"><span>Categories</span></div>
+                <div class="nav-item" onclick="switchMobileView('resources')"><span>Resources</span></div>
+                <div class="nav-item" onclick="switchMobileView('cart')"><span>Cart (<span
+                            id="mobileCartCount">0</span>)</span></div>
+            </div>
+        </div>
+
+        <!-- CONFIGURATION VIEW (Full Screen) -->
+        <div id="configView" class="full-screen-view">
+            <header>
+                <button class="btn btn-outline" id="closeConfigBtn">Back</button>
+                <h3>Configuration</h3>
+                <button class="btn" id="generateResultsBtn">Generate</button>
+            </header>
+
+            <div class="config-layout">
+                <div class="config-sidebar">
+                    <div class="config-nav-item active" onclick="showConfigSection('general')">General</div>
+                    <div class="config-nav-item" onclick="showConfigSection('paths')">Paths</div>
+                    <div class="config-nav-item" onclick="showConfigSection('images')">Images</div>
+                    <div class="config-nav-item" onclick="showConfigSection('filters')">Filters</div>
+                    <div class="config-nav-item" onclick="showConfigSection('templates')">Templates</div>
+                </div>
+
+                <div class="config-content">
+
+                    <!-- General Section -->
+                    <div id="cfg-general" class="config-section active">
+                        <h4>CLI Options</h4>
+                        <div class="input-group">
+                            <label>CLI Output Directory <span class="help-icon" data-key="outputDir">?</span></label>
+                            <input type="text" id="cfgOutputDir" class="persist-input" value="dist/obsidian"
+                                placeholder="/absolute/path/to/your/vault">
+                            <div class="input-help">Enter the full absolute path for the `-o` argument.</div>
+                        </div>
+
+                        <div class="input-group">
+                            <label>Reprint Behavior <span class="help-icon" data-key="reprint">?</span></label>
+                            <select id="cfgReprint" class="persist-input">
+                                <option value="newest">Newest (Default)</option>
+                                <option value="all">All</option>
+                                <option value="edition">Edition Specific</option>
+                            </select>
+                        </div>
+
+                        <div class="input-group">
+                            <label>Tag Prefix <span class="help-icon" data-key="tagPrefix">?</span></label>
+                            <input type="text" id="cfgTagPrefix" class="persist-input" placeholder="e.g., 5e">
+                        </div>
+
+                        <label class="checkbox-row">
+                            <input type="checkbox" id="cfgDiceRoller" class="persist-input">
+                            <span>Use Dice Roller Plugin</span>
+                            <span class="help-icon" data-key="diceRoller">?</span>
+                        </label>
+
+                        <label class="checkbox-row">
+                            <input type="checkbox" id="cfgStatblocks" class="persist-input">
+                            <span>Use Fantasy Statblocks (yamlStatblocks)</span>
+                            <span class="help-icon" data-key="statblocks">?</span>
+                        </label>
+                    </div>
+
+                    <!-- Paths Section -->
+                    <div id="cfg-paths" class="config-section">
+                        <h4>Internal Vault Paths</h4>
+                        <div class="input-group">
+                            <label>Compendium Path <span class="help-icon" data-key="paths">?</span></label>
+                            <input type="text" id="cfgPathCompendium" class="persist-input" value="compendium">
+                        </div>
+                        <div class="input-group">
+                            <label>Rules Path <span class="help-icon" data-key="paths">?</span></label>
+                            <input type="text" id="cfgPathRules" class="persist-input" value="rules">
+                        </div>
+                    </div>
+
+                    <!-- Images Section -->
+                    <div id="cfg-images" class="config-section">
+                        <h4>Image Handling</h4>
+                        <label class="checkbox-row">
+                            <input type="checkbox" id="cfgCopyInternal" class="persist-input">
+                            <span>Copy Internal Images</span>
+                            <span class="help-icon" data-key="images">?</span>
+                        </label>
+                        <div class="input-group" style="margin-left: 1.5rem;">
+                            <label>Internal Root Path (Optional)</label>
+                            <input type="text" id="cfgInternalRoot" class="persist-input"
+                                placeholder="/absolute/path/to/5etools-img">
+                        </div>
+
+                        <label class="checkbox-row">
+                            <input type="checkbox" id="cfgCopyExternal" class="persist-input">
+                            <span>Copy External Images</span>
+                            <span class="help-icon" data-key="images">?</span>
+                        </label>
+                    </div>
+
+                    <!-- Filters Section -->
+                    <div id="cfg-filters" class="config-section">
+                        <h4>Content Filters</h4>
+                        <div class="input-group">
+                            <label>Exclude Patterns (Regex) <span class="help-icon"
+                                    data-key="excludePattern">?</span></label>
+                            <div class="input-help">Enter regex patterns (e.g., `race\|.*\|dmg`). Press Enter to add.
+                            </div>
+                            <div class="tag-input-container" id="tagInputExcludePattern">
+                                <input type="text" class="tag-input" placeholder="Add pattern...">
+                            </div>
+                        </div>
+
+                        <div class="input-group">
+                            <label>Exclude IDs (Keys) <span class="help-icon" data-key="exclude">?</span></label>
+                            <div class="input-help">Enter IDs to exclude (e.g., `class|fighter|phb`). Press Enter to
+                                add.</div>
+                            <div class="tag-input-container" id="tagInputExclude">
+                                <input type="text" class="tag-input" placeholder="Add ID...">
+                            </div>
+                        </div>
+
+                        <div class="input-group">
+                            <label>Include IDs (Keys) <span class="help-icon" data-key="include">?</span></label>
+                            <div class="input-help">Enter IDs to ALWAYS include. Press Enter to add.</div>
+                            <div class="tag-input-container" id="tagInputInclude">
+                                <input type="text" class="tag-input" placeholder="Add ID...">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Templates Section -->
+                    <div id="cfg-templates" class="config-section">
+                        <h4>Custom Templates</h4>
+                        <div class="template-row">
+                            <select id="tmplTypeSelect">
+                                <option value="background">background</option>
+                                <option value="class">class</option>
+                                <option value="deck">deck</option>
+                                <option value="deity">deity</option>
+                                <option value="feat">feat</option>
+                                <option value="hazard">hazard</option>
+                                <option value="index.txt">index.txt</option>
+                                <option value="item">item</option>
+                                <option value="monster">monster</option>
+                                <option value="note">note</option>
+                                <option value="object">object</option>
+                                <option value="psionic">psionic</option>
+                                <option value="race">race</option>
+                                <option value="reward">reward</option>
+                                <option value="spell">spell</option>
+                                <option value="subclass">subclass</option>
+                                <option value="vehicle">vehicle</option>
+                            </select>
+                            <input type="text" id="tmplPathInput" placeholder="/path/to/template.txt">
+                            <button class="btn browse-btn" id="addTmplBtn">Add</button>
+                        </div>
+                        <div id="templateList">
+                            <!-- Injected JS -->
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- RESULTS VIEW -->
+        <div id="resultsView" class="full-screen-view">
+            <header>
+                <button class="btn btn-outline" id="backToConfigBtn">Back</button>
+                <h3>Generation Results</h3>
+                <button class="btn" style="visibility:hidden;">Placeholder</button>
+            </header>
+            <div class="results-container">
+                <h4>CLI Command</h4>
+                <div class="code-block compact">
+                    <div class="copy-badge" onclick="copyText('resCmd', this)">Copy</div>
+                    <div id="resCmd"></div>
+                </div>
+
+                <h4>config.json</h4>
+                <div class="code-block scrollable">
+                    <div class="copy-badge" onclick="copyText('resJson', this)">Copy</div>
+                    <div id="resJson"></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- HELP DATA ---
+        const helpText = {
+            outputDir: "The output directory for the CLI command (`-o`). This is where your Obsidian vault content will be generated.",
+            reprint: "Controls handling of duplicate content. \n- `newest` (default): Only the most recent version.\n- `edition`: Preserves edition-specific content (e.g. 5e 2014 vs 2024 class definitions).\n- `all`: Includes everyone version.",
+            tagPrefix: "Optional prefix for all generated tags. E.g. setting this to `5e` will make tags like `#5e/spell/level/1`.",
+            diceRoller: "Enables inline dice rolls compatible with the Obsidian Dice Roller plugin.",
+            statblocks: "If using Fantasy Statblocks plugin, this removes backticks and formatting from statblock text to make it compatible.",
+            paths: "Destination paths for content within your vault, relative to the Output Directory. Default is `compendium` and `rules`.",
+            images: "Controls image copying. \n- `Copy Internal`: Downloads/Copies images from 5etools source.\n- `Copy External`: Downloads images from external URLs.\n- `Internal Root`: Local path to a clone of the `5etools-img` repo (faster than downloading).",
+            excludePattern: "Regex patterns to exclude content by key. One pattern per line. Check docs for syntax (pipes `|` must be escaped `\\|`).",
+            exclude: "Specific content keys to exclude. Use the `--index` CLI option to find keys.",
+            include: "Specific content keys to ALWAYS include, overriding reprint behavior."
+        };
+
+        // --- STATE & DATA ---
+        const state = {
+            sources: [],
+            cart: new Set(),
+            activeCategory: null,
+            categories: [
+                { id: 'book-core', label: 'Core Books', type: 'book', group: 'core' },
+                { id: 'book-supplement', label: 'Supplements', type: 'book', group: 'supplement' },
+                { id: 'book-setting', label: 'Settings', type: 'book', group: 'setting-alt' },
+                { id: 'adventure', label: 'Adventures', type: 'adventure' },
+                { id: 'other', label: 'Other / Homebrew', type: 'other' }
+            ],
+            templates: {},
+            tags: {
+                excludePattern: [],
+                exclude: [],
+                include: []
+            }
+        };
+
+        const $ = (id) => document.getElementById(id);
+
+        // --- HELP HANDLERS ---
+        document.querySelectorAll('.help-icon').forEach(icon => {
+            icon.addEventListener('click', (e) => {
+                e.preventDefault(); // Stop label click (checkbox toggle)
+                e.stopPropagation();
+
+                const key = icon.dataset.key;
+                const text = helpText[key];
+                const tooltip = $('tooltip');
+
+                tooltip.innerText = text || "No help available.";
+
+                const rect = icon.getBoundingClientRect();
+                tooltip.style.top = (rect.bottom + 10) + 'px';
+                tooltip.style.left = Math.min(rect.left, window.innerWidth - 320) + 'px';
+
+                tooltip.classList.add('visible');
+
+                const close = () => {
+                    tooltip.classList.remove('visible');
+                    document.removeEventListener('click', close);
+                };
+
+                // Add a small delay so specific click doesn't trigger global close immediatley
+                setTimeout(() => document.addEventListener('click', close), 0);
+            });
+        });
+
+
+        // --- TAG INPUT COMPONENT ---
+        function initTagInput(id, stateKey) {
+            const container = $(id);
+            const input = container.querySelector('input');
+
+            function render() {
+                container.querySelectorAll('.tag').forEach(t => t.remove());
+                state.tags[stateKey].forEach((tagText, idx) => {
+                    const chip = document.createElement('div');
+                    chip.className = 'tag';
+                    chip.innerHTML = `<span>${tagText}</span><span class="tag-remove" data-idx="${idx}">&times;</span>`;
+                    container.insertBefore(chip, input);
+
+                    chip.querySelector('.tag-remove').onclick = () => {
+                        state.tags[stateKey].splice(idx, 1);
+                        render();
+                        saveSettings();
+                    };
+                });
+            }
+
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    const val = input.value.trim();
+                    if (val) {
+                        state.tags[stateKey].push(val);
+                        input.value = '';
+                        render();
+                        saveSettings();
+                    }
+                }
+                if (e.key === 'Backspace' && input.value === '' && state.tags[stateKey].length > 0) {
+                    state.tags[stateKey].pop();
+                    render();
+                    saveSettings();
+                }
+            });
+
+            container.onclick = () => input.focus();
+            return { render };
+        }
+
+        const tagRenderers = {
+            excludePattern: initTagInput('tagInputExcludePattern', 'excludePattern'),
+            exclude: initTagInput('tagInputExclude', 'exclude'),
+            include: initTagInput('tagInputInclude', 'include')
+        };
+
+
+        // --- LOAD SETTINGS (Persistence) ---
+        function loadSettings() {
+            try {
+                const stored = localStorage.getItem('ttrpg_config_builder_settings');
+                if (stored) {
+                    const params = JSON.parse(stored);
+
+                    document.querySelectorAll('.persist-input').forEach(el => {
+                        if (params[el.id] !== undefined) {
+                            if (el.type === 'checkbox') el.checked = params[el.id];
+                            else el.value = params[el.id];
+                        }
+                    });
+
+                    if (params.templates) {
+                        state.templates = params.templates;
+                        renderTemplateList();
+                    }
+
+                    // Arrays are stored in params directly by ID if not special handled (but we changed to tags)
+                    // We need to support old text format loading OR new tag format
+                    // Let's assume tags format for new saves, but check for keys
+                    if (params.tags) {
+                        state.tags = params.tags;
+                    } else {
+                        // Migration from old textareas if needed
+                        if (params.cfgExcludePattern) state.tags.excludePattern = params.cfgExcludePattern.split('\n').filter(Boolean);
+                        if (params.cfgExclude) state.tags.exclude = params.cfgExclude.split('\n').filter(Boolean);
+                        if (params.cfgInclude) state.tags.include = params.cfgInclude.split('\n').filter(Boolean);
+                    }
+
+                    Object.values(tagRenderers).forEach(r => r.render());
+                }
+            } catch (e) { console.log('LocalStorage unavailable', e); }
+        }
+
+        function saveSettings() {
+            try {
+                const params = {};
+                document.querySelectorAll('.persist-input').forEach(el => {
+                    params[el.id] = el.type === 'checkbox' ? el.checked : el.value;
+                });
+                params.templates = state.templates;
+                params.tags = state.tags;
+
+                localStorage.setItem('ttrpg_config_builder_settings', JSON.stringify(params));
+            } catch (e) { console.log('LocalStorage unavailable'); }
+        }
+
+        // Add Listeners to all inputs
+        document.querySelectorAll('.persist-input').forEach(el => {
+            el.addEventListener('change', saveSettings);
+            el.addEventListener('input', saveSettings);
+        });
+
+
+        // --- INIT & FILE HANDLING ---
+        window.addEventListener('load', () => {
+            loadSettings();
+        });
+
+        $('dirInput').addEventListener('change', async (e) => {
+            if (e.target.files.length) {
+                try {
+                    await loadData(Array.from(e.target.files));
+                    $('setupScreen').classList.add('hidden');
+                    $('appHeader').classList.remove('hidden');
+                    document.body.classList.add('app-active');
+                    renderCategories();
+                } catch (err) { alert(err.message); }
+            }
+        });
+
+        $('importConfigBtn').addEventListener('click', () => {
+            const jsonStr = prompt("Paste your config.json content here:");
+            if (jsonStr) {
+                try {
+                    const cfg = JSON.parse(jsonStr);
+                    applyImportedConfig(cfg);
+                    alert("Configuration loaded!");
+                } catch (e) { alert("Invalid JSON"); }
+            }
+        });
+
+        async function loadData(files) {
+            const booksFile = files.find(f => f.name === 'books.json' || f.webkitRelativePath.endsWith('/books.json'));
+            const adventuresFile = files.find(f => f.name === 'adventures.json' || f.webkitRelativePath.endsWith('/adventures.json'));
+
+            if (!booksFile && !adventuresFile) throw new Error("Missing books.json or adventures.json");
+
+            state.sources = [];
+            const addSource = (item, type) => {
+                state.sources.push({ id: item.id, name: item.name, type: type, group: item.group });
+            };
+
+            if (booksFile) {
+                const json = JSON.parse(await booksFile.text());
+                (json.book || []).forEach(b => addSource(b, 'book'));
+            }
+            if (adventuresFile) {
+                const json = JSON.parse(await adventuresFile.text());
+                (json.adventure || []).forEach(a => addSource(a, 'adventure'));
+            }
+            state.sources.sort((a, b) => a.name.localeCompare(b.name));
+        }
+
+        function applyImportedConfig(cfg) {
+            if (cfg.sources) {
+                Object.keys(cfg.sources).forEach(type => {
+                    if (Array.isArray(cfg.sources[type])) {
+                        cfg.sources[type].forEach(id => state.cart.add(id));
+                    }
+                });
+                updateCartUI();
+            }
+
+            if (cfg.paths) {
+                if (cfg.paths.compendium) $('cfgPathCompendium').value = cfg.paths.compendium;
+                if (cfg.paths.rules) $('cfgPathRules').value = cfg.paths.rules;
+            }
+            if (cfg.reprintBehavior) $('cfgReprint').value = cfg.reprintBehavior;
+            if (cfg.useDiceRoller) $('cfgDiceRoller').checked = true;
+            if (cfg.yamlStatblocks) $('cfgStatblocks').checked = true;
+            if (cfg.tagPrefix) $('cfgTagPrefix').value = cfg.tagPrefix;
+
+            if (cfg.images) {
+                if (cfg.images.copyInternal) $('cfgCopyInternal').checked = true;
+                if (cfg.images.copyExternal) $('cfgCopyExternal').checked = true;
+                if (cfg.images.internalRoot) $('cfgInternalRoot').value = cfg.images.internalRoot;
+            }
+
+            if (cfg.excludePattern) state.tags.excludePattern = cfg.excludePattern;
+            if (cfg.exclude) state.tags.exclude = cfg.exclude;
+            if (cfg.include) state.tags.include = cfg.include;
+            Object.values(tagRenderers).forEach(r => r.render());
+
+            if (cfg.template) {
+                state.templates = cfg.template;
+                renderTemplateList();
+            }
+
+            saveSettings(); // Save imported config to persistence
+        }
+
+
+        // --- TEMPLATE BUILDER ---
+        $('addTmplBtn').addEventListener('click', () => {
+            const type = $('tmplTypeSelect').value;
+            const path = $('tmplPathInput').value.trim();
+            if (!path) return;
+            state.templates[type] = path;
+            renderTemplateList();
+            $('tmplPathInput').value = '';
+            saveSettings();
+        });
+
+        function renderTemplateList() {
+            $('templateList').innerHTML = '';
+            Object.entries(state.templates).forEach(([type, path]) => {
+                const div = document.createElement('div');
+                div.className = 'template-list-item';
+                div.innerHTML = `
+                    <div><strong>${type}</strong>: <span class="text-muted">${path}</span></div>
+                    <button class="action-btn btn-remove" style="width:24px; height:24px; font-size:1rem;" onclick="removeTemplate('${type}')">&minus;</button>
+                `;
+                $('templateList').appendChild(div);
+            });
+        }
+        window.removeTemplate = (type) => {
+            delete state.templates[type];
+            renderTemplateList();
+            saveSettings();
+        };
+
+
+        // --- UI LOGIC ---
+        function renderCategories() {
+            $('categoryList').innerHTML = '';
+            state.categories.forEach(cat => {
+                const div = document.createElement('div');
+                div.className = 'list-item';
+                div.innerHTML = `<span>${cat.label}</span> <span style="font-size:0.8rem; color:var(--text-muted);">&rsaquo;</span>`;
+                div.onclick = () => selectCategory(cat, div);
+                $('categoryList').appendChild(div);
+            });
+        }
+
+        function selectCategory(cat, element) {
+            state.activeCategory = cat;
+            document.querySelectorAll('#categoryList .list-item').forEach(el => el.classList.remove('active'));
+            if (element) element.classList.add('active');
+
+            if (window.innerWidth <= 768) {
+                switchMobileView('resources');
+                $('backToCatsBtn').style.display = 'flex';
+                $('backToCatsBtn').onclick = () => switchMobileView('categories');
+            } else {
+                $('backToCatsBtn').style.display = 'none';
+            }
+            renderResources();
+        }
+
+        function getVisibleSources() {
+            if (!state.activeCategory) return [];
+            const term = $('resourceSearch').value.toLowerCase();
+            return state.sources.filter(s => {
+                if (state.activeCategory.id === 'adventure') return s.type === 'adventure';
+                if (s.type === 'book') {
+                    if (state.activeCategory.id === 'book-core') return s.group === 'core';
+                    if (state.activeCategory.id === 'book-supplement') return s.group === 'supplement';
+                    if (state.activeCategory.id === 'book-setting') return (s.group === 'setting' || s.group === 'setting-alt');
+                    return false;
+                }
+                return false;
+            }).filter(s => s.name.toLowerCase().includes(term) || s.id.toLowerCase().includes(term));
+        }
+
+        function renderResources() {
+            if (!state.activeCategory) return;
+            $('resourceHeaderTitle').innerText = state.activeCategory.label;
+            $('resourceSearch').style.display = 'block';
+            $('resourceList').innerHTML = '';
+
+            const filtered = getVisibleSources();
+            const toggleBtn = $('toggleAllBtn');
+            toggleBtn.style.display = 'inline-block';
+
+            const allSelected = filtered.length > 0 && filtered.every(s => state.cart.has(s.id));
+            toggleBtn.innerText = allSelected ? "Deselect All" : "Select All";
+            toggleBtn.onclick = () => {
+                filtered.forEach(s => allSelected ? state.cart.delete(s.id) : state.cart.add(s.id));
+                updateCartUI();
+                renderResources();
+            };
+
+            filtered.forEach(s => {
+                const div = document.createElement('div');
+                div.className = 'resource-item';
+                const isSelected = state.cart.has(s.id);
+                div.innerHTML = `
+                    <div style="overflow:hidden;">
+                        <div style="font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${s.name}</div>
+                        <div style="font-size:0.75rem; color:var(--text-muted);">${s.id}</div>
+                    </div>
+                    <button class="action-btn ${isSelected ? 'btn-remove' : 'btn-add'}" 
+                            onclick="toggleItem('${s.id}')">
+                        ${isSelected ? '-' : '+'}
+                    </button>`;
+                $('resourceList').appendChild(div);
+            });
+        }
+
+        $('resourceSearch').addEventListener('input', renderResources);
+
+        function toggleItem(id) {
+            if (state.cart.has(id)) state.cart.delete(id);
+            else state.cart.add(id);
+            updateCartUI();
+            renderResources();
+        }
+
+        function updateCartUI() {
+            $('cartList').innerHTML = '';
+            $('cartCount').innerText = state.cart.size;
+            $('mobileCartCount').innerText = state.cart.size;
+
+            if (state.cart.size === 0) {
+                $('cartList').innerHTML = '<div style="padding: 2rem; text-align: center; color: var(--text-muted);">Cart empty.</div>';
+                return;
+            }
+
+            const items = state.sources.filter(s => state.cart.has(s.id));
+            state.cart.forEach(id => {
+                if (!items.find(i => i.id === id)) {
+                    items.push({ id: id, name: id + ' (Unknown Source)', type: 'unknown' });
+                }
+            });
+
+            items.sort((a, b) => a.name.localeCompare(b.name)).forEach(s => {
+                const div = document.createElement('div');
+                div.className = 'cart-item';
+                div.innerHTML = `
+                    <span style="font-size:0.9rem; font-weight:600; overflow:hidden; text-overflow:ellipsis; margin-right:1rem;">${s.name}</span>
+                    <button class="action-btn btn-remove" style="width:24px; height:24px; font-size:1rem;" onclick="toggleItem('${s.id}')">&minus;</button>`;
+                $('cartList').appendChild(div);
+            });
+        }
+        $('clearCartBtn').addEventListener('click', () => { if (confirm('Clear?')) { state.cart.clear(); updateCartUI(); renderResources(); } });
+
+
+        // --- UI LOGIC: MOBILE ---
+        function switchMobileView(view) {
+            document.body.className = '';
+            if (view === 'resources') document.body.classList.add('view-resources');
+            if (view === 'cart') document.body.classList.add('view-cart');
+
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            if (view === 'categories') document.querySelector('.nav-item:nth-child(1)').classList.add('active');
+            if (view === 'resources') document.querySelector('.nav-item:nth-child(2)').classList.add('active');
+            if (view === 'cart') document.querySelector('.nav-item:nth-child(3)').classList.add('active');
+        }
+
+
+        // --- CONFIGURATION WORKFLOW ---
+        $('openConfigBtn').addEventListener('click', () => { $('configView').classList.add('visible'); });
+        $('closeConfigBtn').addEventListener('click', () => { $('configView').classList.remove('visible'); });
+        $('backToConfigBtn').addEventListener('click', () => { $('resultsView').classList.remove('visible'); });
+
+        function showConfigSection(sectionId) {
+            document.querySelectorAll('.config-section').forEach(el => el.classList.remove('active'));
+            $(`cfg-${sectionId}`).classList.add('active');
+
+            document.querySelectorAll('.config-nav-item').forEach(el => el.classList.remove('active'));
+            const idx = ['general', 'paths', 'images', 'filters', 'templates'].indexOf(sectionId);
+            document.querySelectorAll('.config-nav-item')[idx].classList.add('active');
+        }
+
+        $('generateResultsBtn').addEventListener('click', () => {
+            generateConfig();
+            $('resultsView').classList.add('visible');
+            saveSettings(); // Auto-save on generate
+        });
+
+        function generateConfig() {
+            const config = {
+                sources: { book: [], adventure: [] },
+                paths: {
+                    compendium: $('cfgPathCompendium').value || 'compendium',
+                    rules: $('cfgPathRules').value || 'rules'
+                },
+                reprintBehavior: $('cfgReprint').value
+            };
+
+            if ($('cfgDiceRoller').checked) config.useDiceRoller = true;
+            if ($('cfgStatblocks').checked) config.yamlStatblocks = true;
+            if ($('cfgTagPrefix').value.trim()) config.tagPrefix = $('cfgTagPrefix').value.trim();
+
+            const copyInt = $('cfgCopyInternal').checked;
+            const copyExt = $('cfgCopyExternal').checked;
+            if (copyInt || copyExt) {
+                config.images = {};
+                if (copyInt) config.images.copyInternal = true;
+                if (copyExt) config.images.copyExternal = true;
+                if (copyInt && $('cfgInternalRoot').value.trim()) config.images.internalRoot = $('cfgInternalRoot').value.trim();
+            }
+
+            if (state.tags.excludePattern.length) config.excludePattern = state.tags.excludePattern;
+            if (state.tags.exclude.length) config.exclude = state.tags.exclude;
+            if (state.tags.include.length) config.include = state.tags.include;
+
+            // Templates
+            if (Object.keys(state.templates).length > 0) {
+                config.template = state.templates;
+            }
+
+            // Sources
+            state.sources.forEach(s => {
+                if (state.cart.has(s.id)) {
+                    if (s.type === 'book') config.sources.book.push(s.id);
+                    else if (s.type === 'adventure') config.sources.adventure.push(s.id);
+                }
+            });
+            state.cart.forEach(id => {
+                if (!config.sources.book.includes(id) && !config.sources.adventure.includes(id)) {
+                    config.sources.book.push(id);
+                }
+            });
+
+            if (config.sources.book.length === 0) delete config.sources.book;
+            if (config.sources.adventure.length === 0) delete config.sources.adventure;
+
+            const json = JSON.stringify(config, null, 2);
+            $('resJson').innerText = json;
+
+            const outDir = $('cfgOutputDir').value || 'dist/obsidian';
+            const cmd = `ttrpg-convert --index -o "${outDir}" -c "config.json" .`;
+            $('resCmd').innerText = cmd;
+        }
+
+        function copyText(id, btn) {
+            navigator.clipboard.writeText($(id).innerText);
+            const t = btn.innerText;
+            btn.innerText = "Copied!";
+            setTimeout(() => btn.innerText = t, 1500);
+        }
+
+    </script>
+</body>
+
+</html>
